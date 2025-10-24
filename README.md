@@ -69,7 +69,7 @@
   2. HITL handling - Knowing when to pause and ask for help (Unsure about salary range)
   3. Error handling - Interpreting tool/API failures and recovering
 
-  ### Adaptability
+### Adaptability
 
   - Adaptibility is showing the quick decision taking ability in certain conditions like to modify plans, strategies or actions in response to unexpected conditions - all while staying aligned with the goal.
 1. Failures: Like in tools (e.g., API's)
