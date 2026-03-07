@@ -142,3 +142,30 @@
 
 ### Should we still use LangChain?
 - Ans: Yes, LangGraph is built on top of the LangChain it doesn't replace it becuase still you need to interact with LLM, chat prompt template, retrievers, document loaders, tools etc., without them building complex systems is not possible. So remember LangGraph handles orchastration while LangChain provides the buidling blocks for each step in that workflow.
+
+---
+
+# Params for starting with LangGraph
+
+1. StateGraph: Choose as a main class in langgraph define every state you're needed with proper data validation.
+2. add_node: for creating nodes in langgraph
+``` python
+graph.add_node('function_name', function_name)
+```
+3. add_edge: for creating edges (define flow or connectors between nodes) in langgraph
+``` python
+graph.add_edge(START, 'first_function_name', 'another_function_name', END)
+```
+
+---
+
+# Chains
+
+### Sequencial Chains
+- Ans: These chains are executes tasks sequencially not dividing into groups. (i.e START -> task1 -> task2 -> ... -> taskn -> END)
+
+### Parrarel Chains
+- Ans: These chains execute same task with different answers. (i.e START -> based batsman score -> cal run rate -> total six & fours -> 50's -> 100's -> whole summary -> END)
+
+### Conditional Chains
+- Ans: These chains are called validators that executes task if condition valid otherwise follow another condition and complete the task. (i.e START -> student_score -> assigned rank like 1,2,3...n based on performance -> END)
