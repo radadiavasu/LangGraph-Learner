@@ -175,7 +175,7 @@ graph.add_edge(START, 'first_function_name', 'another_function_name', END)
 - Ans: Persistance helps to save state (workflow) of the langgraph over period time.
 
 ### How persistance help?
-- Ans: LangGraph doesn't have default settings to save each workflow data so whenver our workflow stuck at specific node we can't able to resume from that point but persistance help us, it saves each of the statr's progress as a number of thread_1,2...n.
+- Ans: LangGraph doesn't have default settings to save each workflow data so whenver our workflow stuck at specific node we can't able to resume from that point but persistance help us, it saves each of the state's progress as a number of thread_1,2...n.
 
 ### Where persistance usefull?
 - Ans: 1. Short Term Memory, 2. Fault Tolerence, 3. HITL, 4. Time Travel
