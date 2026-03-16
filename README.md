@@ -179,3 +179,11 @@ graph.add_edge(START, 'first_function_name', 'another_function_name', END)
 
 ### Where persistance usefull?
 - Ans: 1. Short Term Memory, 2. Fault Tolerence, 3. HITL, 4. Time Travel
+
+---
+
+# Streaming
+- Ans: Streaming is a generator and nothing but giving writing effect during generating ans by LLM. It is beneficial for user experience with app feels alive rather than generating whole context(ans) at a time.
+
+### How to use Streaming in LangGraph
+- Ans: Rather than ```invoke()``` we use ```streaming()```.
