@@ -187,3 +187,17 @@ graph.add_edge(START, 'first_function_name', 'another_function_name', END)
 
 ### How to use Streaming in LangGraph
 - Ans: Rather than ```invoke()``` we use ```streaming()```.
+
+---
+
+# Observability
+
+- Observability is essential for AI agents it gives evidence that how AI agent is actually working, so it creates UI observability loop around agent. It help us to trace each part of our agent cycle, so basically it helps in a two way, like if you're developer then you can trace and diagnose any faulty part and fix at that time and same for the production too.
+
+**Applications**
+
+- LangFuse: Truly free and best for dynamic prompt routing and evaluation support
+
+- LiteLLM (AI app requests <- -> LiteLLM hosted server -> <- AI provider): Truly free and best for dynamic fallback model routing, budgeting, cost monitoring, and broad developer supporting features
+
+- Langsmith: Similar to LangFuse but it's paid.
