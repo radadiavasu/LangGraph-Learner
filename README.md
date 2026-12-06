@@ -207,7 +207,7 @@ graph.add_edge(START, 'first_function_name', 'another_function_name', END)
 
 Tools are basic functions but very useful for AI agents as without tools AI agents are like without hands they can assist but can't execute tasks by themselves.
 
-There are two types of tools supported in LangGraph, but only any agent architecture follow the same,
+There are two types of tools supported in LangGraph,and any agent architecture follow the same,
 
 1. Built-in tools: LangGraph community driven pre-built tools for common use cases.
 
