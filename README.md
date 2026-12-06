@@ -201,3 +201,30 @@ graph.add_edge(START, 'first_function_name', 'another_function_name', END)
 - LiteLLM (AI app requests <- -> LiteLLM hosted server -> <- AI provider): Truly free and best for dynamic fallback model routing, budgeting, cost monitoring, and broad developer supporting features
 
 - Langsmith: Similar to LangFuse but it's paid.
+
+
+# Tools
+
+Tools are basic functions but very useful for AI agents as without tools AI agents are like without hands they can assist but can't execute by themselves.
+
+There are two types of tools supported in LangGraph, but only any agent architecture follow the same,
+
+1. Built-in tools: LangGraph community driven pre-built tools for common use cases.
+
+2. Custom tools: Here individual developer can create tools for specific use cases. We use @tool decorator for custom tools on top of functions.
+
+
+Q. What tools can contain?
+
+- Just like normal function it contains the main logic and information about the function / tools in docstrings, here it helps to LLM before accessing tool like about the tool, where to execute, what does this tool give.
+
+
+- In LangGraph, a ToolNode is a prebuilt node type that acts as a bridge between your graph and external tools (functions, API's, utilities).
+
+- Normally in LangGraph you write a node function yourself, it takes in state and returns a state.
+
+- A `ToolNode` is a ready-made node which knows how to handle a list of LangChain tools.
+
+- It's job is to listen for tool calls from LLM and automatically route request to correct tool then pass the tool's output back to the graph.
+
+- Also we use `tools_condition` node which can decide whether require tool call or not.
