@@ -202,6 +202,7 @@ graph.add_edge(START, 'first_function_name', 'another_function_name', END)
 
 - Langsmith: Similar to LangFuse but it's paid.
 
+---
 
 # Tools
 
@@ -228,3 +229,122 @@ Q. What tools can contain?
 - It's job is to listen for tool calls from LLM and automatically route request to correct tool then pass the tool's output back to the graph.
 
 - Also we use `tools_condition` node which can decide whether require tool call or not.
+
+---
+
+# MCP
+
+- Anthropic released MCP (Model Context Protocol) in 2019 to solve N*M problem. before MCP every app needed custom tool (slack / GitHub / Gmail or any other). MCP gives standard protocol or USB-C plug to connect agent with an MCP server where listed every tools. So any MCP compatible agent discover them and call them.
+
+- So MCP is open standard protocol to connect agents to tools and data. Servers exposes tools and any MCP client can discover and call them. Which avoids custom integrations for each system.
+
+- It has two main components
+
+1. MCP Client: This is agent who sends requests to MCP server.
+
+2. MCP Server: This is where we store all business logic form of tools there. We can create MCP server with help of `fastmcp` library.
+
+- So MCP client sends request to MCP server and server gives relevant output and sends back to MCP client.
+
+
+
+***Practical example of MCP Server and MCP Client with LangGraph***
+
+
+1. MCP Server
+
+```
+
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("MathTools")
+
+
+@mcp.tool()
+def add(a: float, b: float) -> float:
+    """Add two numbers together."""
+    return a + b
+
+
+@mcp.tool()
+def multiply(a: float, b: float) -> float:
+    """Multiply two numbers together."""
+    return a * b
+
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")
+
+```
+
+
+2. MCP Client (LangGraph)
+
+```
+import asyncio
+from typing import Annotated, TypedDict
+
+from langchain_core.messages import BaseMessage, HumanMessage
+from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+from langgraph.prebuilt import ToolNode, tools_condition
+
+
+class AgentState(TypedDict):
+    messages: Annotated[list[BaseMessage], add_messages]
+
+
+async def main() -> None:
+    client = MultiServerMCPClient(
+        {
+            "math": {
+                "command": "python",
+                "args": ["math_server.py"],
+                "transport": "stdio",
+            }
+        }
+    )
+
+    tools = await client.get_tools()
+    llm = ChatOpenAI(model="gpt-4o-mini").bind_tools(tools)
+
+    async def call_model(state: AgentState) -> dict:
+        response = await llm.ainvoke(state["messages"])
+        return {"messages": [response]}
+
+    builder = StateGraph(AgentState)
+    builder.add_node("llm", call_model)
+    builder.add_node("tools", ToolNode(tools))
+
+    builder.add_edge(START, "llm")
+    builder.add_conditional_edges("llm", tools_condition)
+    builder.add_edge("tools", "llm")
+
+    graph = builder.compile()
+
+    result = await graph.ainvoke(
+        {"messages": [HumanMessage(content="What is (12 + 8) * 3?")]}
+    )
+    print(result["messages"][-1].content)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+
+Q. Why MCP + LangGraph?
+
+Ans: You write tool once and reuse it across LangGraph or any MCP client while LangGraph gives you graph control, loops and check pointers.
+
+
+Q. Why `stdio`?
+
+Ans: If we setup MCP server local then we should use stdio and Streamable HTTP for remote or shared servers.
+
+
+Q. Why `MultiServerMCPClient`?
+
+Ans: It help us to add multiple MCP's and it's tools from separate services and turn them into one graph.
