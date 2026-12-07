@@ -247,13 +247,12 @@ Q. What tools can contain?
 - So MCP client sends request to MCP server and server gives relevant output and sends back to MCP client.
 
 
-
 ***Practical example of MCP Server and MCP Client with LangGraph***
 
 
 1. MCP Server
 
-```
+```python
 
 from mcp.server.fastmcp import FastMCP
 
@@ -280,7 +279,7 @@ if __name__ == "__main__":
 
 2. MCP Client (LangGraph)
 
-```
+```python
 import asyncio
 from typing import Annotated, TypedDict
 
