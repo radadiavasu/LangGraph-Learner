@@ -352,7 +352,7 @@ Ans: It help us to add multiple MCP's and it's tools from separate services and 
 
 # HITL
 
-- HITL () designed approach in AI systems where humans are actively participates as check pointers for critical decision making like payment making, output review/edit pattern, ambiguity classification pattern and escalation pattern.
+HITL (Human In The Loop) designed approach in AI systems where humans are actively participates as check pointers for critical decision making like payment making, output review/edit pattern, ambiguity classification pattern and escalation pattern.
 
 Q. Why HITL Exists?
 
