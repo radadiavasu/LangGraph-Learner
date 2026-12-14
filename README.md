@@ -347,3 +347,17 @@ Ans: If we setup MCP server local then we should use stdio and Streamable HTTP f
 Q. Why `MultiServerMCPClient`?
 
 Ans: It help us to add multiple MCP's and it's tools from separate services and turn them into one graph.
+
+---
+
+# HITL
+
+- HITL () designed approach in AI systems where humans are actively participates as check pointers for critical decision making like payment making, output review/edit pattern, ambiguity classification pattern and escalation pattern.
+
+Q. Why HITL Exists?
+
+Ans: To help AI agents systems where they hallucinate, misinterpret or any ambiguity in decision making process. So we use HITL to add accountability on top it. In simple words rather then making any vulnerable, wrong or ambiguity decision - AI agents handover to humans.
+
+Q. How HITL works in LangGraph?
+
+Ans: we use `interrupt()` function for HITL in LangGraph. So the process is with that function LangGraph pause the execution then save the current state and prepare a message and send to the frontend, then frontend receives that message and showed to the user then send that message to backend again and calling invoke function.
