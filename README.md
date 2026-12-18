@@ -361,3 +361,25 @@ Ans: To help AI agents systems where they hallucinate, misinterpret or any ambig
 Q. How HITL works in LangGraph?
 
 Ans: we use `interrupt()` function for HITL in LangGraph. So the process is with that function LangGraph pause the execution then save the current state and prepare a message and send to the frontend, then frontend receives that message and showed to the user then send that message to backend again and calling invoke function.
+
+---
+
+# Subgraphs
+
+- A subgraph in LangGraph usually means a graph that is embedded and executed as a node inside another graph.
+
+
+### Why Subgraphs are needed?
+
+1. Error Isolation: With subgraphs errors logging becomes much more reliable as easy for debugging rather than single graph.
+
+2. State Separation: With subgraphs we can easily track every state separately and it super easy for debugging / error handling.
+
+3. Observability: Very easy to debug with evaluations tools like LangSmith / LangFuse.
+
+
+### Types of Subgraphs
+
+1. Invoke a graph as a node: We invoke subgraph directly inside the parent node graph with this approach we get two different states.
+
+2. Add a graph as a node: We set entire subgraph as a replacement of a specific node in parent graph and we get shared state with this approach.
