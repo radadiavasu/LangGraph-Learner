@@ -383,3 +383,82 @@ Ans: we use `interrupt()` function for HITL in LangGraph. So the process is with
 1. Invoke a graph as a node: We invoke subgraph directly inside the parent node graph with this approach we get two different states.
 
 2. Add a graph as a node: We set entire subgraph as a replacement of a specific node in parent graph and we get shared state with this approach.
+
+
+---
+
+# LLM Memory
+
+- A LLM at inference is just a parameterized function "y = fθ(x)".
+
+1. y = output tokens
+
+2. θ = parameters (like usually trained with fixed dataset like billions)
+
+3. x = input tokens (prompt)
+
+- but this parameter (f) is stateless.
+
+
+### Context Window
+
+- The context window is the amount of text an LLM can read and remember at one time before answering.
+
+
+### In-context learning
+
+- In-context learning is an technique where LLM can answer from the hidden patterns inside the input prompt itself, in addition to its trained parametric knowledge, to generate an answer.
+
+
+### Short-term Memory
+
+- This is nothing but a buffer memory it takes whole conversational history for temporary cases.
+
+
+***Problems***
+
+- It is fragile means it vanishes if your network / app restart.
+
+- The context window will explode if you cross limit of the LLM because you're basically appending every new messages to the memory so at some point it will surpass the limit of context window.
+
+- STM is thread-scope which is the problem too like we can't perform any semantic based cross answering across multiple chats as they bound the specific thread id which can only work within chat. So basically STM is not personalize, it treats you different version every time for newer chats.
+
+
+### Long-Term Memory
+
+- Here we store memory in a selective way and it's truly personalize. (remembered who we are, what we like, and what we discussed across the chats).
+
+***Types***
+
+1. Episodic Memory (what happened): past events, and experiences, across the chats where STM stuck usually tied to time or context.
+
+2. Semantic Memory (what is true): It depends on facts, knowledge and genuine and stable information which are not tied to the single event.
+
+3. Procedural Memory (how to do things): It gives strategies, rules, plans and learned behaviours so it enables compounding learning over the time.
+
+
+***How it works?***
+
+- It divided in 4 steps.
+
+1. Creation/update: It is collect worthful information beyond the current conversation ideally user messages, model responses and tool outcomes. So in this step we extract only essential information, eliminate noise, decide scope (user/agent/app) and decide to create/update or ignore conversations history.
+
+2. Storage: Here we store the conversations memory so writing memory get durable store, retrieval becomes smooth and it survives restarts / crashes. We can use a relational DB, a key-value store like JSON, a log file like .txt or vector DB for semantic search, so it depends what kind of information want to store.
+
+3. Retrieval: So it decide what to remember based on current situation. During retrieving it looks at the current input, decides whether need memory, searched memory or select a small, relevant subset so retrieval is selective not exhaustive.
+
+4. Injection: This will decide how does memory influence the LLM, so we can't directly inject LTM to LLM. LTM -> STM -> system prompt -> context window -> LLM.
+
+
+### Challenges
+
+1. Deciding what is worth remembering because user's conversations may comes with the noise.
+
+2. retrieving the right memory at the right time.
+
+3. Orchestrating the entire system.
+
+
+- Some of libraries we can use to tackle like Lanmem(part of LangChain family), memo and supermemory.
+
+- Also Google started in that are to include this LTM Memory feature inside the LLM to make them stateful. "Titans + MIRAS: helping AI have long-term memory".
