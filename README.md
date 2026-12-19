@@ -415,6 +415,18 @@ Ans: we use `interrupt()` function for HITL in LangGraph. So the process is with
 - This is nothing but a buffer memory it takes whole conversational history for temporary cases.
 
 
+***Solutions in LangGraph***
+
+- We can use `InMemory` class in LangGraph but only saves in RAM on restart all conversations will vanish.
+
+N number of conversations memory
+
+- But we can use `trim_meesages()` function where we can save n number of conversations like max tokens another function named `count_token_approximately()` help us to track conversations and perform trimming if conversations cross the threshold of max tokens. So this approach we ignore the last conversations not delete them entirely.
+
+Summary based Memory
+
+- We prepare summary of initial messages > max conversations limit then delete those messages from state as well.
+
 ***Problems***
 
 - It is fragile means it vanishes if your network / app restart.
