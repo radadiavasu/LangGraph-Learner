@@ -474,3 +474,51 @@ Summary based Memory
 - Some of libraries we can use to tackle like Lanmem(part of LangChain family), memo and supermemory.
 
 - Also Google started in that are to include this LTM Memory feature inside the LLM to make them stateful. "Titans + MIRAS: helping AI have long-term memory".
+
+
+### Implementation of Long-Term Memory (LTM)
+
+LTM persists facts about a user **across threads**.
+- **Checkpointer (STM):** saves conversation state for a single `thread_id`.
+- **Store (LTM):** saves user knowledge across all threads (keyed by `user_id` or similar).
+
+## Core Concepts
+- **`BaseStore`:** abstract interface defining `put()` (create/overwrite), `get()`, `search()`, and `delete()`. (Use `aput`, `aget`, `asearch`, `adelete` in async nodes.)
+- **Namespace + Key:** every entry lives under a tuple namespace (like a folder path, e.g. `("user_123", "memories")`) and a string `key` (filename), holding a JSON/dict value.
+- **Semantic search:** if you configure an embedding model on the store, `search(namespace, query="...")` finds memories by meaning instead of just exact keys.
+
+## Store Implementations
+- **`InMemoryStore()`** — RAM only, wiped on restart. Use for quick prototypes/tests.
+- **`PostgresStore()`** — persistent DB (supports `pgvector` for semantic search). Production-ready.
+- **`RedisStore()`** — fast persistence + search. Production-ready.
+
+## Practical Example
+```python
+from langgraph.store.memory import InMemoryStore
+from langgraph.store.base import BaseStore
+from langchain_core.runnables import RunnableConfig
+
+store = InMemoryStore()
+
+# Inside a graph node (pass store=store at compile time)
+def chatbot(state, config: RunnableConfig, *, store: BaseStore):
+    ns = (config["configurable"]["user_id"], "memories")
+
+    # Save / update a memory
+    store.put(ns, "pref_food", {"text": "User likes Italian food"})
+
+    # Recall relevant memories across any thread
+    results = store.search(ns, query="dinner preferences")
+    memories = [r.value["text"] for r in results]
+
+    return {"messages": [f"Remembered: {memories}"]}
+
+# Wire it up
+graph = builder.compile(store=store)
+
+# Thread 1 writes, Thread 2 reads (same user_id)
+cfg_1 = {"configurable": {"thread_id": "t1", "user_id": "u1"}}
+cfg_2 = {"configurable": {"thread_id": "t2", "user_id": "u1"}}
+
+graph.invoke({"messages": [("user", "Hi")]}, cfg_1)
+graph.invoke({"messages": [("user", "What should I eat?")]}, cfg_2)
