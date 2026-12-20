@@ -482,17 +482,17 @@ LTM persists facts about a user **across threads**.
 - **Checkpointer (STM):** saves conversation state for a single `thread_id`.
 - **Store (LTM):** saves user knowledge across all threads (keyed by `user_id` or similar).
 
-## Core Concepts
+### Core Concepts
 - **`BaseStore`:** abstract interface defining `put()` (create/overwrite), `get()`, `search()`, and `delete()`. (Use `aput`, `aget`, `asearch`, `adelete` in async nodes.)
 - **Namespace + Key:** every entry lives under a tuple namespace (like a folder path, e.g. `("user_123", "memories")`) and a string `key` (filename), holding a JSON/dict value.
 - **Semantic search:** if you configure an embedding model on the store, `search(namespace, query="...")` finds memories by meaning instead of just exact keys.
 
-## Store Implementations
+### Store Implementations
 - **`InMemoryStore()`** — RAM only, wiped on restart. Use for quick prototypes/tests.
 - **`PostgresStore()`** — persistent DB (supports `pgvector` for semantic search). Production-ready.
 - **`RedisStore()`** — fast persistence + search. Production-ready.
 
-## Practical Example
+### Practical Example
 ```python
 from langgraph.store.memory import InMemoryStore
 from langgraph.store.base import BaseStore
@@ -522,3 +522,7 @@ cfg_2 = {"configurable": {"thread_id": "t2", "user_id": "u1"}}
 
 graph.invoke({"messages": [("user", "Hi")]}, cfg_1)
 graph.invoke({"messages": [("user", "What should I eat?")]}, cfg_2)
+
+```
+
+***In LangGraph, Short-Term Memory uses a Checkpointer for the current chat, while Long-Term Memory uses a Store (InMemory, Postgres, or Redis) organized by namespace + key so the bot remembers the user across all chats.***
