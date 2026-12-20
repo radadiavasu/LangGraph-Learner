@@ -497,31 +497,37 @@ LTM persists facts about a user **across threads**.
 from langgraph.store.memory import InMemoryStore
 from langgraph.store.base import BaseStore
 from langchain_core.runnables import RunnableConfig
+from langgraph.graph import StateGraph, MessagesState, START, END
 
+# 1. Initialize store (swap with PostgresStore/RedisStore for prod)
 store = InMemoryStore()
 
-# Inside a graph node (pass store=store at compile time)
-def chatbot(state, config: RunnableConfig, *, store: BaseStore):
-    ns = (config["configurable"]["user_id"], "memories")
+# 2. Define a node that writes & reads LTM
+def chat_node(state: MessagesState, config: RunnableConfig, *, store: BaseStore):
+    user_id = config["configurable"]["user_id"]
+    namespace = (user_id, "memories")
+    
+    # Save a preference (overwrite if key already exists)
+    store.put(namespace, "pref_food", {"food": "Italian"})
+    
+    # Search memories (works across ANY thread for this user)
+    memories = store.search(namespace, query="dinner preferences")
+    return {"messages": [f"Remembered: {memories[0].value}"]}
 
-    # Save / update a memory
-    store.put(ns, "pref_food", {"text": "User likes Italian food"})
-
-    # Recall relevant memories across any thread
-    results = store.search(ns, query="dinner preferences")
-    memories = [r.value["text"] for r in results]
-
-    return {"messages": [f"Remembered: {memories}"]}
-
-# Wire it up
+# 3. Compile graph with the store attached
+builder = StateGraph(MessagesState)
+builder.add_node("chat", chat_node)
+builder.add_edge(START, "chat")
+builder.add_edge("chat", END)
 graph = builder.compile(store=store)
 
-# Thread 1 writes, Thread 2 reads (same user_id)
-cfg_1 = {"configurable": {"thread_id": "t1", "user_id": "u1"}}
-cfg_2 = {"configurable": {"thread_id": "t2", "user_id": "u1"}}
+# 4. Run across two different threads with the same user_id
+config_t1 = {"configurable": {"thread_id": "thread-1", "user_id": "alice"}}
+config_t2 = {"configurable": {"thread_id": "thread-2", "user_id": "alice"}}
 
-graph.invoke({"messages": [("user", "Hi")]}, cfg_1)
-graph.invoke({"messages": [("user", "What should I eat?")]}, cfg_2)
+graph.invoke({"messages": ["I love Italian food"]}, config_t1)
+graph.invoke({"messages": ["What should I eat for dinner?"]}, config_t2)
+# Output in thread-2 still recalls: {"food": "Italian"}
 
 ```
 
